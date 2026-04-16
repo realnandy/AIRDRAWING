@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider-Man Gesture Control</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader">
+            <div class="spider-logo">
+                <svg viewBox="0 0 100 100" width="120" height="120">
+                    <circle cx="50" cy="50" r="8" fill="#e81f2e"/>
+                    <ellipse cx="50" cy="50" rx="35" ry="25" fill="none" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="50" y1="25" x2="50" y2="0" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="50" y1="75" x2="50" y2="100" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="15" y1="50" x2="0" y2="50" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="85" y1="50" x2="100" y2="50" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="22" y1="28" x2="5" y2="15" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="78" y1="28" x2="95" y2="15" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="22" y1="72" x2="5" y2="85" stroke="#e81f2e" stroke-width="2"/>
+                    <line x1="78" y1="72" x2="95" y2="85" stroke="#e81f2e" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="loading-text">INITIALIZING SPIDER SENSES</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <div class="video-container">
+            <video id="webcam" autoplay playsinline></video>
+            <canvas id="hand-canvas"></canvas>
+            <canvas id="draw-canvas"></canvas>
+            <canvas id="web-effect-canvas"></canvas>
+            <div id="three-container"></div>
+            <div class="hand-landmarks-container" id="landmarks-debug"></div>
+        </div>
+
+        <div class="controls-panel">
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="handwriting">
+                    <span class="icon">✍️</span>
+                    <span class="label">Air Writing</span>
+                </button>
+                <button class="mode-btn" data-mode="spiderman">
+                    <span class="icon">🕷️</span>
+                    <span class="label">Spider Mode</span>
+                </button>
+            </div>
+
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-label">Hand Detected</span>
+                    <span class="status-value" id="hand-status">Searching...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Gesture</span>
+                    <span class="status-value" id="gesture-status">None</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">FPS</span>
+                    <span class="status-value" id="fps-display">0</span>
+                </div>
+            </div>
+
+            <div class="settings-panel" id="writing-settings">
+                <h3>Brush Settings</h3>
+                <div class="setting-row">
+                    <label>Color</label>
+                    <div class="color-picker">
+                        <input type="color" id="brush-color" value="#e81f2e">
+                        <div class="preset-colors">
+                            <button class="color-preset" data-color="#e81f2e" style="background:#e81f2e"></button>
+                            <button class="color-preset" data-color="#00d4ff" style="background:#00d4ff"></button>
+                            <button class="color-preset" data-color="#00ff88" style="background:#00ff88"></button>
+                            <button class="color-preset" data-color="#ffcc00" style="background:#ffcc00"></button>
+                            <button class="color-preset" data-color="#ffffff" style="background:#ffffff"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <label>Brush Size</label>
+                    <input type="range" id="brush-size" min="2" max="30" value="5">
+                    <span id="brush-size-value">5px</span>
+                </div>
+                <div class="setting-row">
+                    <label>Smoothing</label>
+                    <input type="range" id="smoothing" min="1" max="10" value="5">
+                    <span id="smoothing-value">5</span>
+                </div>
+                <button class="action-btn" id="clear-canvas">Clear Canvas</button>
+                <button class="action-btn save-btn" id="save-drawing">Save Drawing</button>
+            </div>
+
+            <div class="settings-panel hidden" id="spider-settings">
+                <h3>Web Shooter Settings</h3>
+                <div class="setting-row">
+                    <label>Web Color</label>
+                    <input type="color" id="web-color" value="#ffffff">
+                </div>
+                <div class="setting-row">
+                    <label>Web Thickness</label>
+                    <input type="range" id="web-thickness" min="1" max="10" value="3">
+                </div>
+                <div class="setting-row">
+                    <label>Cooldown</label>
+                    <input type="range" id="web-cooldown" min="500" max="3000" value="1000" step="100">
+                    <span id="cooldown-value">1000ms</span>
+                </div>
+                <div class="setting-row">
+                    <label>Sound Effects</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="sound-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row">
+                    <label>Particle Effects</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="particles-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <button class="action-btn" id="reset-particles">Reset Effects</button>
+            </div>
+
+            <div class="gesture-guide">
+                <h3>Gesture Guide</h3>
+                <div class="gesture-item" id="writing-gesture">
+                    <div class="gesture-icon">☝️</div>
+                    <div class="gesture-desc">
+                        <strong>Index Finger Up</strong>
+                        <span>Draw in the air</span>
+                    </div>
+                </div>
+                <div class="gesture-item" id="spider-gesture">
+                    <div class="gesture-icon">🤟</div>
+                    <div class="gesture-desc">
+                        <strong>Spider Sign</strong>
+                        <span>Index + Pinky up, others down</span>
+                    </div>
+                </div>
+                <div class="gesture-item" id="clear-gesture">
+                    <div class="gesture-icon">✋</div>
+                    <div class="gesture-desc">
+                        <strong>Open Palm (2s)</strong>
+                        <span>Clear canvas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="web-shoot-effect" id="web-shoot-effect">
+            <div class="web-line"></div>
+            <div class="impact-point"></div>
+            <div class="particles"></div>
+        </div>
+
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
